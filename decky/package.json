@@ -1,6 +1,6 @@
 {
   "name": "blockslot",
-  "version": "0.1.4",
+  "version": "1.0.5",
   "description": "Save sync for the games Steam Cloud does not cover.",
   "author": "datbird",
   "license": "MIT",
@@ -39,6 +39,6 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/datbird/blockslot-decky.git"
+    "url": "git+https://github.com/datbird/blockslot.git"
   }
 }

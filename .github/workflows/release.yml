@@ -37,11 +37,33 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: The tag matches the version in the code
+      - name: The tag matches the version in the code and Decky manifests
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
-          code=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' server/blockslot_server/__init__.py)
-          [ "v$code" = "${{ github.ref_name }}" ] || { echo "tag ${{ github.ref_name }} but code says $code"; exit 1; }
+          python3 - << 'PY'
+          import json, re, sys
+          tag = "${{ github.ref_name }}"
+          expected = tag.lstrip("v")
+          src = open("server/blockslot_server/__init__.py").read()
+          m = re.search(r'^__version__\s*=\s*"([^"]+)"', src, re.M)
+          server_v = m.group(1) if m else ""
+          pkg = json.load(open("decky/package.json"))
+          plg = json.load(open("decky/plugin.json"))
+          repo_url = (pkg.get("repository") or {}).get("url", "")
+          bad = []
+          if server_v != expected:
+              bad.append(f"server __version__={server_v!r} != {expected!r}")
+          if pkg.get("version") != expected:
+              bad.append(f"decky/package.json version={pkg.get('version')!r} != {expected!r}")
+          if plg.get("version") != expected:
+              bad.append(f"decky/plugin.json version={plg.get('version')!r} != {expected!r}")
+          if repo_url != "git+https://github.com/datbird/blockslot.git":
+              bad.append(f"decky/package.json repository.url={repo_url!r}")
+          if bad:
+              print("Version/metadata mismatch for " + tag + ": " + "; ".join(bad), file=sys.stderr)
+              sys.exit(1)
+          print(f"Verified tag {tag} matches server, decky/package.json, decky/plugin.json, and repo URL.")
+          PY
 
   image:
     needs: [app-tests, server-tests, version]
