@@ -208,9 +208,9 @@ jobs:
 
   mac:
     needs: [app-tests, version]
-    # macos-14 is Apple Silicon, so the arm64 app is built on arm64 and can
-    # be started here before it ships.
-    runs-on: macos-14
+    # macos-latest is Apple Silicon (macos-14 was retired), so the arm64 app is
+    # built on arm64 and can be started here before it ships.
+    runs-on: macos-latest
     permissions:
       contents: write
     steps:
